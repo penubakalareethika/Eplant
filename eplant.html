@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>E-Plant — Bring the outdoors in</title>
+<style>
+  :root{
+    --bg:#F7F5EF;
+    --bg-card:#FFFFFF;
+    --ink:#1F3327;
+    --ink-dim:#6B7268;
+    --sage:#8FA888;
+    --sage-dim:#DCE4D9;
+    --clay:#C46A3F;
+    --clay-dim:#EADAD1;
+    --line:#E3E0D6;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    min-height:100vh;
+  }
+  h1, h2, h3, .serif{
+    font-family:Georgia, "Times New Roman", serif;
+  }
+  a{color:inherit;}
+  button{font-family:inherit;}
+
+  /* Header */
+  .site-header{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:22px 40px;
+    border-bottom:1px solid var(--line);
+    position:sticky;
+    top:0;
+    background:var(--bg);
+    z-index:10;
+  }
+  .logo{
+    font-size:21px;
+    font-weight:700;
+    letter-spacing:-0.01em;
+  }
+  .logo span{color:var(--clay);}
+  .cart-btn{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    background:var(--ink);
+    color:var(--bg);
+    border:none;
+    padding:10px 18px;
+    border-radius:24px;
+    font-size:14px;
+    font-weight:600;
+    cursor:pointer;
+    transition:transform .12s ease;
+  }
+  .cart-btn:hover{transform:translateY(-1px);}
+  .cart-count{
+    background:var(--clay);
+    color:#fff;
+    border-radius:50%;
+    width:20px; height:20px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:11px;
+    font-weight:700;
+  }
+
+  /* Hero */
+  .hero{
+    padding:64px 40px 40px;
+    max-width:640px;
+  }
+  .hero h1{
+    font-size:40px;
+    line-height:1.15;
+    letter-spacing:-0.01em;
+    margin-bottom:14px;
+  }
+  .hero p{
+    color:var(--ink-dim);
+    font-size:16px;
+    line-height:1.5;
+  }
+
+  /* Filters */
+  .filters{
+    display:flex;
+    gap:8px;
+    padding:0 40px 32px;
+    flex-wrap:wrap;
+  }
+  .chip{
+    border:1px solid var(--line);
+    background:var(--bg-card);
+    color:var(--ink);
+    padding:9px 16px;
+    border-radius:20px;
+    font-size:13px;
+    font-weight:500;
+    cursor:pointer;
+    transition:background .12s ease, border-color .12s ease, color .12s ease;
+  }
+  .chip:hover{border-color:var(--sage);}
+  .chip.active{
+    background:var(--ink);
+    border-color:var(--ink);
+    color:var(--bg);
+  }
+
+  /* Product grid */
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(220px, 1fr));
+    gap:22px;
+    padding:0 40px 80px;
+  }
+  .card{
+    background:var(--bg-card);
+    border:1px solid var(--line);
+    border-radius:4px;
+    overflow:hidden;
+    display:flex;
+    flex-direction:column;
+    transition:border-color .15s ease;
+  }
+  .card:hover{border-color:var(--sage);}
+  .card-art{
+    height:140px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:52px;
+    background:var(--sage-dim);
+  }
+  .card-body{
+    padding:16px 16px 18px;
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+    flex:1;
+  }
+  .card-tag{
+    font-size:11px;
+    color:var(--sage);
+    font-weight:600;
+  }
+  .card-name{
+    font-size:17px;
+    font-weight:700;
+  }
+  .card-desc{
+    font-size:13px;
+    color:var(--ink-dim);
+    line-height:1.4;
+    flex:1;
+  }
+  .card-footer{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-top:10px;
+  }
+  .card-price{
+    font-size:16px;
+    font-weight:700;
+  }
+  .add-btn{
+    background:var(--clay-dim);
+    color:var(--clay);
+    border:none;
+    padding:8px 14px;
+    border-radius:18px;
+    font-size:13px;
+    font-weight:700;
+    cursor:pointer;
+    transition:background .12s ease, color .12s ease;
+  }
+  .add-btn:hover{background:var(--clay); color:#fff;}
+  .add-btn.added{background:var(--sage); color:#fff;}
+
+  .empty{
+    grid-column:1/-1;
+    text-align:center;
+    padding:60px 20px;
+    color:var(--ink-dim);
+  }
+
+  /* Cart panel */
+  .overlay{
+    position:fixed; inset:0;
+    background:rgba(31,51,39,0.35);
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .2s ease;
+    z-index:20;
+  }
+  .overlay.open{opacity:1; pointer-events:auto;}
+
+  .cart-panel{
+    position:fixed;
+    top:0; right:0; bottom:0;
+    width:380px;
+    max-width:90vw;
+    background:var(--bg);
+    box-shadow:-8px 0 24px rgba(0,0,0,0.08);
+    transform:translateX(100%);
+    transition:transform .25s ease;
+    z-index:21;
+    display:flex;
+    flex-direction:column;
+  }
+  .cart-panel.open{transform:translateX(0);}
+  .cart-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:22px 24px;
+    border-bottom:1px solid var(--line);
+  }
+  .cart-head h2{font-size:19px;}
+  .close-btn{
+    background:none; border:none;
+    font-size:20px;
+    cursor:pointer;
+    color:var(--ink-dim);
+    width:30px; height:30px;
+    border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .close-btn:hover{background:var(--line);}
+
+  .cart-items{
+    flex:1;
+    overflow-y:auto;
+    padding:12px 24px;
+  }
+  .cart-empty{
+    color:var(--ink-dim);
+    font-size:14px;
+    text-align:center;
+    padding:50px 10px;
+  }
+  .cart-row{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:14px 0;
+    border-bottom:1px solid var(--line);
+  }
+  .cart-art{
+    width:46px; height:46px;
+    border-radius:4px;
+    background:var(--sage-dim);
+    display:flex; align-items:center; justify-content:center;
+    font-size:22px;
+    flex-shrink:0;
+  }
+  .cart-info{flex:1; min-width:0;}
+  .cart-name{font-size:14px; font-weight:600;}
+  .cart-price{font-size:12px; color:var(--ink-dim); margin-top:2px;}
+  .qty-controls{
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .qty-btn{
+    width:22px; height:22px;
+    border:1px solid var(--line);
+    background:var(--bg-card);
+    border-radius:50%;
+    cursor:pointer;
+    font-size:13px;
+    display:flex; align-items:center; justify-content:center;
+    color:var(--ink);
+  }
+  .qty-btn:hover{border-color:var(--sage);}
+  .qty-val{font-size:13px; font-weight:600; width:16px; text-align:center;}
+
+  .cart-footer{
+    padding:20px 24px 26px;
+    border-top:1px solid var(--line);
+  }
+  .cart-total-row{
+    display:flex;
+    justify-content:space-between;
+    font-size:15px;
+    font-weight:700;
+    margin-bottom:14px;
+  }
+  .checkout-btn{
+    width:100%;
+    background:var(--ink);
+    color:var(--bg);
+    border:none;
+    padding:14px;
+    border-radius:24px;
+    font-size:14px;
+    font-weight:700;
+    cursor:pointer;
+    transition:opacity .12s ease;
+  }
+  .checkout-btn:hover{opacity:0.9;}
+  .checkout-note{
+    font-size:11px;
+    color:var(--ink-dim);
+    text-align:center;
+    margin-top:10px;
+  }
+
+  button:focus-visible, .chip:focus-visible{
+    outline:2px solid var(--clay);
+    outline-offset:2px;
+  }
+
+  @media (max-width:600px){
+    .site-header, .hero, .filters, .grid{padding-left:20px; padding-right:20px;}
+    .hero h1{font-size:30px;}
+    .grid{grid-template-columns:repeat(auto-fill, minmax(150px,1fr)); gap:14px;}
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="logo">E<span>·</span>Plant</div>
+  <button class="cart-btn" id="cartBtn">
+    Cart <span class="cart-count" id="cartCount">0</span>
+  </button>
+</header>
+
+<section class="hero">
+  <h1>Bring the outdoors in.</h1>
+  <p>A small nursery of plants chosen for what they do — clean your air, fill a room with scent, or simply survive your travel schedule.</p>
+</section>
+
+<div class="filters" id="filters"></div>
+
+<div class="grid" id="grid"></div>
+
+<div class="overlay" id="overlay"></div>
+<aside class="cart-panel" id="cartPanel">
+  <div class="cart-head">
+    <h2>Your cart</h2>
+    <button class="close-btn" id="closeCart" aria-label="Close cart">✕</button>
+  </div>
+  <div class="cart-items" id="cartItems"></div>
+  <div class="cart-footer">
+    <div class="cart-total-row">
+      <span>Total</span>
+      <span id="cartTotal">$0.00</span>
+    </div>
+    <button class="checkout-btn" id="checkoutBtn">Checkout</button>
+    <div class="checkout-note">Demo checkout — no payment is processed.</div>
+  </div>
+</aside>
+
+<footer style="text-align:center; padding:30px 20px 40px; font-size:12px; color:var(--ink-dim); border-top:1px solid var(--line); margin-top:20px;">
+  Built by Reethika Penubakala
+</footer>
+
+<script>
+(function(){
+  const PRODUCTS = [
+    { id:1, name:'Snake Plant', tag:'Air Purifying', desc:'Removes toxins and thrives on neglect. Great for bedrooms.', price:24, emoji:'🪴', cats:['air'] },
+    { id:2, name:'Peace Lily', tag:'Air Purifying', desc:'Glossy leaves and white blooms, filters indoor air well.', price:29, emoji:'🌿', cats:['air'] },
+    { id:3, name:'Jasmine', tag:'Aromatic', desc:'Fragrant night-blooming vine, perfect for a balcony trellis.', price:22, emoji:'🌸', cats:['aromatic'] },
+    { id:4, name:'Lavender', tag:'Aromatic', desc:'Calming scent, dries beautifully, loves full sun.', price:18, emoji:'💜', cats:['aromatic'] },
+    { id:5, name:'Citronella', tag:'Insect Repellent', desc:'Keeps mosquitoes away naturally on patios and porches.', price:20, emoji:'🌱', cats:['insect'] },
+    { id:6, name:'Marigold', tag:'Insect Repellent', desc:'Bright blooms that deter common garden pests.', price:12, emoji:'🌼', cats:['insect'] },
+    { id:7, name:'Aloe Vera', tag:'Medicinal', desc:'Gel from the leaves soothes burns and dry skin.', price:16, emoji:'🌵', cats:['medicinal'] },
+    { id:8, name:'Tulsi (Holy Basil)', tag:'Medicinal', desc:'Used in teas for immunity, easy to grow indoors.', price:14, emoji:'🍃', cats:['medicinal'] },
+    { id:9, name:'ZZ Plant', tag:'Low Maintenance', desc:'Waxy leaves, tolerates low light and irregular watering.', price:26, emoji:'🪴', cats:['low'] },
+    { id:10, name:'Pothos', tag:'Low Maintenance', desc:'Fast-growing trailing vine, nearly impossible to kill.', price:15, emoji:'🌿', cats:['low'] },
+    { id:11, name:'Spider Plant', tag:'Air Purifying', desc:'Arching leaves with baby offshoots, very forgiving.', price:17, emoji:'🕸️', cats:['air','low'] },
+    { id:12, name:'Rosemary', tag:'Aromatic', desc:'Woody herb, fragrant year-round, doubles as a kitchen herb.', price:13, emoji:'🌲', cats:['aromatic','medicinal'] },
+  ];
+
+  const CATEGORIES = [
+    { id:'all', label:'All Plants' },
+    { id:'air', label:'Air Purifying' },
+    { id:'aromatic', label:'Aromatic' },
+    { id:'insect', label:'Insect Repellent' },
+    { id:'medicinal', label:'Medicinal' },
+    { id:'low', label:'Low Maintenance' },
+  ];
+
+  let activeCat = 'all';
+  let cart = {}; // id -> qty
+
+  const filtersEl = document.getElementById('filters');
+  const gridEl = document.getElementById('grid');
+  const cartBtn = document.getElementById('cartBtn');
+  const cartCount = document.getElementById('cartCount');
+  const cartPanel = document.getElementById('cartPanel');
+  const overlay = document.getElementById('overlay');
+  const closeCart = document.getElementById('closeCart');
+  const cartItemsEl = document.getElementById('cartItems');
+  const cartTotalEl = document.getElementById('cartTotal');
+  const checkoutBtn = document.getElementById('checkoutBtn');
+
+  function renderFilters(){
+    filtersEl.innerHTML = '';
+    CATEGORIES.forEach(c => {
+      const btn = document.createElement('button');
+      btn.className = 'chip' + (c.id === activeCat ? ' active' : '');
+      btn.textContent = c.label;
+      btn.addEventListener('click', () => { activeCat = c.id; renderFilters(); renderGrid(); });
+      filtersEl.appendChild(btn);
+    });
+  }
+
+  function renderGrid(){
+    const list = activeCat === 'all' ? PRODUCTS : PRODUCTS.filter(p => p.cats.includes(activeCat));
+    gridEl.innerHTML = '';
+    if(list.length === 0){
+      gridEl.innerHTML = '<div class="empty">No plants in this category yet.</div>';
+      return;
+    }
+    list.forEach(p => {
+      const card = document.createElement('div');
+      card.className = 'card';
+      const inCart = !!cart[p.id];
+      card.innerHTML = `
+        <div class="card-art">${p.emoji}</div>
+        <div class="card-body">
+          <div class="card-tag">${p.tag}</div>
+          <div class="card-name serif">${p.name}</div>
+          <div class="card-desc">${p.desc}</div>
+          <div class="card-footer">
+            <div class="card-price">$${p.price}</div>
+            <button class="add-btn ${inCart ? 'added' : ''}" data-id="${p.id}">${inCart ? 'Added' : 'Add'}</button>
+          </div>
+        </div>
+      `;
+      card.querySelector('.add-btn').addEventListener('click', () => addToCart(p.id));
+      gridEl.appendChild(card);
+    });
+  }
+
+  function addToCart(id){
+    cart[id] = (cart[id] || 0) + 1;
+    renderAll();
+  }
+  function changeQty(id, delta){
+    cart[id] = (cart[id] || 0) + delta;
+    if(cart[id] <= 0) delete cart[id];
+    renderAll();
+  }
+
+  function renderCart(){
+    const ids = Object.keys(cart);
+    cartCount.textContent = ids.reduce((sum, id) => sum + cart[id], 0);
+    if(ids.length === 0){
+      cartItemsEl.innerHTML = '<div class="cart-empty">Your cart is empty.<br>Add a plant to get started.</div>';
+      cartTotalEl.textContent = '$0.00';
+      return;
+    }
+    cartItemsEl.innerHTML = '';
+    let total = 0;
+    ids.forEach(id => {
+      const p = PRODUCTS.find(x => x.id == id);
+      const qty = cart[id];
+      total += p.price * qty;
+      const row = document.createElement('div');
+      row.className = 'cart-row';
+      row.innerHTML = `
+        <div class="cart-art">${p.emoji}</div>
+        <div class="cart-info">
+          <div class="cart-name">${p.name}</div>
+          <div class="cart-price">$${p.price} each</div>
+        </div>
+        <div class="qty-controls">
+          <button class="qty-btn" data-id="${id}" data-d="-1">−</button>
+          <span class="qty-val">${qty}</span>
+          <button class="qty-btn" data-id="${id}" data-d="1">+</button>
+        </div>
+      `;
+      row.querySelectorAll('.qty-btn').forEach(b => {
+        b.addEventListener('click', () => changeQty(b.dataset.id, parseInt(b.dataset.d)));
+      });
+      cartItemsEl.appendChild(row);
+    });
+    cartTotalEl.textContent = '$' + total.toFixed(2);
+  }
+
+  function renderAll(){ renderGrid(); renderCart(); }
+
+  function openCart(){ cartPanel.classList.add('open'); overlay.classList.add('open'); }
+  function closeCartPanel(){ cartPanel.classList.remove('open'); overlay.classList.remove('open'); }
+
+  cartBtn.addEventListener('click', openCart);
+  closeCart.addEventListener('click', closeCartPanel);
+  overlay.addEventListener('click', closeCartPanel);
+  checkoutBtn.addEventListener('click', () => {
+    if(Object.keys(cart).length === 0) return;
+    alert('This is a demo checkout — no real payment is processed. Thanks for shopping at E-Plant!');
+    cart = {};
+    renderAll();
+    closeCartPanel();
+  });
+
+  renderFilters();
+  renderAll();
+})();
+</script>
+
+</body>
+</html>
